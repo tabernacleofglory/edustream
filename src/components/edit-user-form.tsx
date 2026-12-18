@@ -118,6 +118,10 @@ const cleanNativeName = (name: string) => {
     return firstPart.charAt(0).toUpperCase() + firstPart.slice(1);
 };
 
+function RequiredMark() {
+  return <span aria-hidden="true" className="ml-1 font-bold text-red-700 dark:text-yellow-300">*</span>;
+}
+
 export default function EditUserForm({ userToEdit, onUserUpdated }: EditUserFormProps) {
   const { user: currentUser, refreshUser, hasPermission } = useAuth();
   const { toast } = useToast();
@@ -458,21 +462,38 @@ export default function EditUserForm({ userToEdit, onUserUpdated }: EditUserForm
             Change Avatar
             </Button>
         </div>
+        <p className="text-sm text-muted-foreground">Required fields are marked with an asterisk.</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="firstName">First Name</Label>
-                <Input id="firstName" {...register("firstName")} />
-                {errors.firstName && <p className="text-sm text-destructive">{errors.firstName.message}</p>}
+                <Label htmlFor="firstName">First Name<RequiredMark /></Label>
+                <Input
+                    id="firstName" {...register("firstName")}
+                    aria-required="true"
+                    aria-invalid={!!errors.firstName}
+                    aria-describedby={errors.firstName ? "firstName-error" : undefined}
+                />
+                {errors.firstName && <p id="firstName-error" className="text-sm text-destructive">{errors.firstName.message}</p>}
             </div>
              <div className="space-y-2">
-                <Label htmlFor="lastName">Last Name</Label>
-                <Input id="lastName" {...register("lastName")} />
-                {errors.lastName && <p className="text-sm text-destructive">{errors.lastName.message}</p>}
+                <Label htmlFor="lastName">Last Name<RequiredMark /></Label>
+                <Input
+                    id="lastName" {...register("lastName")}
+                    aria-required="true"
+                    aria-invalid={!!errors.lastName}
+                    aria-describedby={errors.lastName ? "lastName-error" : undefined}
+                />
+                {errors.lastName && <p id="lastName-error" className="text-sm text-destructive">{errors.lastName.message}</p>}
             </div>
             <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" {...register("email")} disabled={!hasPermission('manageUsers') || isSubmitting} />
-                {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                <Label htmlFor="email">Email<RequiredMark /></Label>
+                <Input
+                    id="email" type="email" {...register("email")}
+                    aria-required="true"
+                    aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                    disabled={!hasPermission('manageUsers') || isSubmitting}
+                />
+                {errors.email && <p id="email-error" className="text-sm text-destructive">{errors.email.message}</p>}
             </div>
              <div className="space-y-2">
                 <Label>Gender</Label>
@@ -531,13 +552,13 @@ export default function EditUserForm({ userToEdit, onUserUpdated }: EditUserForm
                 />
             </div>
              <div className="space-y-2">
-                <Label>Are you in a Prayer Group (HP)?</Label>
+                <Label htmlFor="isInHpGroup">Are you in a Prayer Group (HP)?<RequiredMark /></Label>
                 <Controller
                     name="isInHpGroup"
                     control={control}
                     render={({ field }) => (
                         <Select onValueChange={field.onChange} value={field.value} disabled={isSubmitting}>
-                            <SelectTrigger><SelectValue placeholder="Select an option" /></SelectTrigger>
+                            <SelectTrigger id="isInHpGroup" aria-required="true"><SelectValue placeholder="Select an option" /></SelectTrigger>
                             <SelectContent>
                             <SelectItem value="true">Yes</SelectItem>
                             <SelectItem value="false">No</SelectItem>
@@ -549,14 +570,24 @@ export default function EditUserForm({ userToEdit, onUserUpdated }: EditUserForm
             {isInHpGroupValue === 'true' ? (
                 <>
                     <div className="space-y-2">
-                        <Label htmlFor="hpNumber">HP Number <span className="text-destructive">*</span></Label>
-                        <Input id="hpNumber" {...register("hpNumber")} />
-                        {errors.hpNumber && <p className="text-sm text-destructive">{errors.hpNumber.message}</p>}
+                        <Label htmlFor="hpNumber">HP Number<RequiredMark /></Label>
+                        <Input
+                            id="hpNumber" {...register("hpNumber")}
+                            aria-required="true"
+                            aria-invalid={!!errors.hpNumber}
+                            aria-describedby={errors.hpNumber ? "hpNumber-error" : undefined}
+                        />
+                        {errors.hpNumber && <p id="hpNumber-error" className="text-sm text-destructive">{errors.hpNumber.message}</p>}
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="facilitatorName">Facilitator's Full Name <span className="text-destructive">*</span></Label>
-                        <Input id="facilitatorName" {...register("facilitatorName")} />
-                         {errors.facilitatorName && <p className="text-sm text-destructive">{errors.facilitatorName.message}</p>}
+                        <Label htmlFor="facilitatorName">Facilitator's Full Name<RequiredMark /></Label>
+                        <Input
+                            id="facilitatorName" {...register("facilitatorName")}
+                            aria-required="true"
+                            aria-invalid={!!errors.facilitatorName}
+                            aria-describedby={errors.facilitatorName ? "facilitatorName-error" : undefined}
+                        />
+                         {errors.facilitatorName && <p id="facilitatorName-error" className="text-sm text-destructive">{errors.facilitatorName.message}</p>}
                     </div>
                 </>
             ) : (
